@@ -59,7 +59,7 @@ os.environ['CUDA_VISIBLE_DEVICES'] = args.gpu
 
 dataset = args.dataset
 if dataset == 'sysu':
-    data_path = '../Datasets/SYSU-MM01/ori_data/'
+    data_path = '/root/data/sysu/sysu_filtered/'
     n_class = 395
     test_mode = [1, 2]
 elif dataset =='regdb':
@@ -152,7 +152,7 @@ if dataset == 'sysu':
         # model_path = checkpoint_path + 'sysu_awg_p4_n8_lr_0.1_seed_0_best.t'
         if os.path.isfile(model_path):
             print('==> loading checkpoint {}'.format(args.resume))
-            checkpoint = torch.load(model_path)
+            checkpoint = torch.load(model_path, weights_only=False)
             net.load_state_dict(checkpoint['net'])
             print('==> loaded checkpoint {} (epoch {})'
                   .format(args.resume, checkpoint['epoch']))
@@ -225,7 +225,7 @@ elif dataset == 'regdb':
         model_path = checkpoint_path + 'regdb_awg_p4_n8_lr_0.1_seed_0_trial_{}_best.t'.format(test_trial)
         if os.path.isfile(model_path):
             print('==> loading checkpoint {}'.format(args.resume))
-            checkpoint = torch.load(model_path)
+            checkpoint = torch.load(model_path, weights_only=False)
             net.load_state_dict(checkpoint['net'])
 
         # training set

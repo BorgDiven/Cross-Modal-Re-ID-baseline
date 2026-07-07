@@ -6,7 +6,8 @@ import torch.utils.data as data
 class SYSUData(data.Dataset):
     def __init__(self, data_dir,  transform=None, colorIndex = None, thermalIndex = None):
         
-        data_dir = '../Datasets/SYSU-MM01/'
+        if not data_dir.endswith('/'):
+            data_dir = data_dir + '/'
         # Load training images (path) and labels
         train_color_image = np.load(data_dir + 'train_rgb_resized_img.npy')
         self.train_color_label = np.load(data_dir + 'train_rgb_resized_label.npy')
@@ -49,7 +50,7 @@ class RegDBData(data.Dataset):
         for i in range(len(color_img_file)):
    
             img = Image.open(data_dir+ color_img_file[i])
-            img = img.resize((144, 288), Image.ANTIALIAS)
+            img = img.resize((144, 288), Image.LANCZOS)
             pix_array = np.array(img)
             train_color_image.append(pix_array)
         train_color_image = np.array(train_color_image) 
@@ -57,7 +58,7 @@ class RegDBData(data.Dataset):
         train_thermal_image = []
         for i in range(len(thermal_img_file)):
             img = Image.open(data_dir+ thermal_img_file[i])
-            img = img.resize((144, 288), Image.ANTIALIAS)
+            img = img.resize((144, 288), Image.LANCZOS)
             pix_array = np.array(img)
             train_thermal_image.append(pix_array)
         train_thermal_image = np.array(train_thermal_image)
@@ -93,7 +94,7 @@ class TestData(data.Dataset):
         test_image = []
         for i in range(len(test_img_file)):
             img = Image.open(test_img_file[i])
-            img = img.resize((img_size[0], img_size[1]), Image.ANTIALIAS)
+            img = img.resize((img_size[0], img_size[1]), Image.LANCZOS)
             pix_array = np.array(img)
             test_image.append(pix_array)
         test_image = np.array(test_image)
@@ -115,7 +116,7 @@ class TestDataOld(data.Dataset):
         test_image = []
         for i in range(len(test_img_file)):
             img = Image.open(data_dir + test_img_file[i])
-            img = img.resize((img_size[0], img_size[1]), Image.ANTIALIAS)
+            img = img.resize((img_size[0], img_size[1]), Image.LANCZOS)
             pix_array = np.array(img)
             test_image.append(pix_array)
         test_image = np.array(test_image)

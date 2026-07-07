@@ -58,6 +58,14 @@ parser.add_argument('--seed', default=0, type=int,
 parser.add_argument('--gpu', default='0', type=str,
                     help='gpu device ids for CUDA_VISIBLE_DEVICES')
 parser.add_argument('--mode', default='all', type=str, help='all or indoor')
+parser.add_argument('--data_path', default='/root/data/sysu/phase2b_v1p1_unpack/sysu_filtered/', type=str,
+                    help='SYSU data root ending with exp/ and cam*/')
+parser.add_argument('--max_epoch', default=80, type=int,
+                    help='last epoch index to run')
+parser.add_argument('--eval_step', default=2, type=int,
+                    help='evaluate every N epochs after epoch 0')
+parser.add_argument('--run_name', default='', type=str,
+                    help='extra suffix for logs and checkpoints')
 
 args = parser.parse_args()
 os.environ['CUDA_VISIBLE_DEVICES'] = args.gpu
@@ -66,7 +74,9 @@ set_seed(args.seed)
 
 dataset = args.dataset
 if dataset == 'sysu':
-    data_path = '../Datasets/SYSU-MM01/ori_data/'
+    data_path = args.data_path
+    if not data_path.endswith('/'):
+        data_path = data_path + '/'
     log_path = args.log_path + 'sysu_log/'
     test_mode = [1, 2]  # thermal to visible
 elif dataset == 'regdb':
@@ -95,6 +105,8 @@ if not args.optim == 'sgd':
 
 if dataset == 'regdb':
     suffix = suffix + '_trial_{}'.format(args.trial)
+if args.run_name:
+    suffix = suffix + '_' + args.run_name
 
 sys.stdout = Logger(log_path + suffix + '_os.txt')
 
@@ -106,6 +118,7 @@ writer = SummaryWriter(vis_log_dir)
 print("==========\nArgs:{}\n==========".format(args))
 device = 'cuda' if torch.cuda.is_available() else 'cpu'
 best_acc = 0  # best test accuracy
+best_epoch = -1
 start_epoch = 0
 
 print('==> Loading data..')
@@ -359,7 +372,7 @@ def test(epoch):
 
 # training
 print('==> Start Training...')
-for epoch in range(start_epoch, 81 - start_epoch):
+for epoch in range(start_epoch, args.max_epoch + 1):
 
     print('==> Preparing Data Loader...')
     # identity sampler
@@ -370,8 +383,7 @@ for epoch in range(start_epoch, 81 - start_epoch):
     trainset.cIndex = sampler.index1  # color index
     trainset.tIndex = sampler.index2  # thermal index
     print(epoch)
-    print(trainset.cIndex)
-    print(trainset.tIndex)
+    print('color_index_len', len(trainset.cIndex), 'thermal_index_len', len(trainset.tIndex))
 
     loader_batch = args.batch_size * args.num_pos
 
@@ -381,7 +393,7 @@ for epoch in range(start_epoch, 81 - start_epoch):
     # training
     train(epoch)
 
-    if epoch > 0 and epoch % 2 == 0:
+    if epoch > 0 and epoch % args.eval_step == 0:
         print('Test Epoch: {}'.format(epoch))
 
         # testing

@@ -5,9 +5,9 @@ import random
 
 def process_query_sysu(data_path, mode = 'all', relabel=False):
     if mode== 'all':
-        ir_cameras = ['cam3','cam6']
+        ir_cameras = ['cam3_colorized_test','cam6_colorized_test']
     elif mode =='indoor':
-        ir_cameras = ['cam3','cam6']
+        ir_cameras = ['cam3_colorized_test','cam6_colorized_test']
     
     file_path = os.path.join(data_path,'exp/test_id.txt')
     files_rgb = []
@@ -16,6 +16,7 @@ def process_query_sysu(data_path, mode = 'all', relabel=False):
     with open(file_path, 'r') as file:
         ids = file.read().splitlines()
         ids = [int(y) for y in ids[0].split(',')]
+        ids = [x for x in ids if x <= 533]
         ids = ["%04d" % x for x in ids]
 
     for id in sorted(ids):
@@ -28,7 +29,8 @@ def process_query_sysu(data_path, mode = 'all', relabel=False):
     query_id = []
     query_cam = []
     for img_path in files_ir:
-        camid, pid = int(img_path[-15]), int(img_path[-13:-9])
+        camid = int(os.path.basename(os.path.dirname(os.path.dirname(img_path)))[3])
+        pid = int(os.path.basename(os.path.dirname(img_path)))
         query_img.append(img_path)
         query_id.append(pid)
         query_cam.append(camid)
@@ -60,7 +62,8 @@ def process_gallery_sysu(data_path, mode = 'all', trial = 0, relabel=False):
     gall_id = []
     gall_cam = []
     for img_path in files_rgb:
-        camid, pid = int(img_path[-15]), int(img_path[-13:-9])
+        camid = int(os.path.basename(os.path.dirname(os.path.dirname(img_path)))[3])
+        pid = int(os.path.basename(os.path.dirname(img_path)))
         gall_img.append(img_path)
         gall_id.append(pid)
         gall_cam.append(camid)

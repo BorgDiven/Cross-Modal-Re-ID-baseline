@@ -66,7 +66,7 @@ set_seed(args.seed)
 
 dataset = args.dataset
 if dataset == 'sysu':
-    data_path = '../Datasets/SYSU-MM01/ori_data/'
+    data_path = '/root/data/sysu/sysu_filtered/'
     log_path = args.log_path + 'sysu_log/'
     test_mode = [1, 2]  # thermal to visible
 elif dataset == 'regdb':
@@ -359,7 +359,7 @@ def test(epoch):
 
 # training
 print('==> Start Training...')
-for epoch in range(start_epoch, 81 - start_epoch):
+for epoch in range(start_epoch, 81):
 
     print('==> Preparing Data Loader...')
     # identity sampler

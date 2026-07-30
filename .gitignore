@@ -1,0 +1,9 @@
+save_model*/
+log/
+log_*/
+runs/
+__pycache__/
+*.t
+*.pyc
+*.pid
+*.log
